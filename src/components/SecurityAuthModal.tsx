@@ -166,8 +166,12 @@ export const SecurityAuthModal: React.FC = () => {
     }
     setIsLoading(true);
     try {
-      await requestPasswordReset(email);
-      setSuccessMessage(`If the account exists, Supabase has sent a password recovery link to ${email}.`);
+      const result = await requestPasswordReset(email);
+      if (!result.success) {
+        setErrorMessage(result.error || 'Unable to request password recovery.');
+        return;
+      }
+      setSuccessMessage(`If the account exists, Supabase has sent a recovery link to ${email}. Open that link in this browser to set a new password.`);
       setAuthMode('admin_reset');
     } catch (err: any) {
       setErrorMessage('Failed to request password reset.');
@@ -553,7 +557,7 @@ export const SecurityAuthModal: React.FC = () => {
                   Account Recovery &amp; Password Reset
                 </h4>
                 <p className="text-xs text-[#737373] dark:text-[#9E9E9A] leading-relaxed">
-                  Enter your registered email address. A secure one-time password (OTP) reset code will be generated to allow you to configure a new password.
+                  Enter your registered email address. Supabase will email a secure password recovery link. No locally generated codes are used.
                 </p>
               </div>
 
@@ -592,7 +596,7 @@ export const SecurityAuthModal: React.FC = () => {
                 className="w-full py-3 rounded-lg bg-[#111111] dark:bg-[#EBEBE8] hover:bg-neutral-800 dark:hover:bg-white text-white dark:text-[#111111] text-xs font-bold uppercase tracking-wider transition-all shadow-sm flex items-center justify-center gap-2"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>Send Password Reset OTP</span>
+                <span>Send Recovery Email</span>
               </button>
 
               <div className="text-center pt-2">
@@ -615,46 +619,18 @@ export const SecurityAuthModal: React.FC = () => {
                   Set New Account Password
                 </h4>
                 <p className="text-xs text-[#737373] dark:text-[#9E9E9A]">
-                  Enter the verification code dispatched to <strong>{email}</strong> and specify your new credentials.
+                  After opening the Supabase recovery link sent to <strong>{email}</strong> in this browser, choose a new password below.
                 </p>
               </div>
 
-              {/* Preview Code */}
-              {lastOtpGenerated && (
-                <div className="p-2.5 rounded bg-neutral-100 dark:bg-neutral-800 border border-[#D9D9D5] dark:border-[#333] text-xs font-mono text-center">
-                  <span>Reset OTP: </span>
-                  <strong className="text-[#111111] dark:text-white font-black">{lastOtpGenerated}</strong>
-                  <button
-                    type="button"
-                    onClick={() => setOtpInput(lastOtpGenerated)}
-                    className="ml-3 underline text-[#111111] dark:text-white"
-                  >
-                    Auto-Fill OTP
-                  </button>
-                </div>
-              )}
-
               <div>
                 <label className="block text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#9E9E9A] mb-1">
-                  6-Digit OTP Code
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={otpInput}
-                  onChange={(e) => setOtpInput(e.target.value)}
-                  placeholder="Enter 6-digit OTP"
-                  className="w-full px-3 py-2 rounded-lg bg-[#F5F5F3] dark:bg-[#0D0D0D] border border-[#D9D9D5] dark:border-[#262624] text-xs text-[#111111] dark:text-[#EBEBE8] focus:border-[#111111] dark:focus:border-white focus:outline-none font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#9E9E9A] mb-1">
-                  New Password (min 6 characters)
+                  New Password (min 12 characters)
                 </label>
                 <input
                   type="password"
                   required
+                  minLength={12}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
