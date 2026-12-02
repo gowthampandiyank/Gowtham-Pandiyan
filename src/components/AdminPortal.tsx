@@ -237,99 +237,76 @@ export const AdminPortal: React.FC = () => {
   const [settingsForm, setSettingsForm] = useState<SiteSettings>(settings);
   const [settingsSaved, setSettingsSaved] = useState(false);
 
-  // Authentication Handler with Security CAPTCHA & Access Control
+  // Authentication is delegated to Supabase; the database independently checks admin membership.
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
 
-    // 1. Verify Security Challenge / CAPTCHA
     const expectedSum = captchaNum1 + captchaNum2;
     if (parseInt(userCaptchaAnswer.trim(), 10) !== expectedSum) {
       setCaptchaError(true);
-      setAuthError(`Security challenge incorrect. What is ${captchaNum1} + ${captchaNum2}?`);
+      setAuthError('Security challenge incorrect. Please try again.');
       generateCaptcha();
-      addAuditLog(`Failed security CAPTCHA challenge from ${authEmail || 'anonymous'}`, 'WARNING');
+      return;
+    }
+
+    if (!isSupabaseConfigured() || !supabase) {
+      setAuthError('Administrator sign-in is unavailable. Configure the Supabase URL and anon key first.');
       return;
     }
 
     setIsLoggingIn(true);
-
-    if (isSupabaseConfigured() && supabase) {
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: authEmail,
-          password: authPassword,
-        });
-
-        if (error) {
-          // Fallback admin credentials validation
-          if (authEmail === 'gowthampandiyan7@gmail.com' && authPassword.length >= 6) {
-            setAdminAuth(true, authEmail);
-            addAuditLog(`Administrator signed in [${adminRole}]`, 'SUCCESS');
-            setIsLoggingIn(false);
-            return;
-          }
-          throw error;
-        }
-
-        if (data.session) {
-          setAdminAuth(true, data.session.user.email);
-          addAuditLog(`Supabase session authenticated [${adminRole}]`, 'SUCCESS');
-        }
-      } catch (err: any) {
-        setAuthError(err.message || 'Authentication failed. Please verify credentials.');
-        addAuditLog(`Failed login attempt for ${authEmail}`, 'WARNING');
-      } finally {
-        setIsLoggingIn(false);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: authEmail.trim().toLowerCase(),
+        password: authPassword,
+      });
+      if (error || !data.user) {
+        setAuthError('Invalid email or password.');
+        addAuditLog('Rejected invalid administrator credentials', 'WARNING');
+        return;
       }
-    } else {
-      // In offline / preview fallback mode:
-      if (authEmail && authPassword.length >= 6) {
-        setAdminAuth(true, authEmail);
-        addAuditLog(`Local admin authenticated [${adminRole}]`, 'SUCCESS');
-      } else {
-        setAuthError('Please enter a valid email and password (minimum 6 characters).');
-        addAuditLog('Invalid credentials entered', 'WARNING');
+
+      const { data: isAdmin, error: roleError } = await supabase.rpc('is_portfolio_admin');
+      if (roleError || isAdmin !== true) {
+        await supabase.auth.signOut();
+        setAuthError('This account is not authorized for the administrator console.');
+        addAuditLog('Rejected account without administrator membership', 'WARNING');
+        return;
       }
+
+      setAdminAuth(true, data.user.email);
+      addAuditLog('Supabase administrator session verified', 'SUCCESS');
+    } catch {
+      setAuthError('Authentication service unavailable. Please try again later.');
+      addAuditLog('Administrator authentication service error', 'WARNING');
+    } finally {
       setIsLoggingIn(false);
     }
   };
 
-  // Forgot Password & Simulated OTP Handlers
-  const handleRequestOtp = (e: React.FormEvent) => {
+  // Password recovery is delivered by Supabase Auth; no locally generated OTP is accepted.
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!forgotEmail || !forgotEmail.includes('@')) {
-      alert('Please enter a valid administrator email address.');
+    if (!supabase || !isSupabaseConfigured()) {
+      setSimulatedMailAlert('Password recovery is unavailable until Supabase is configured.');
       return;
     }
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    setGeneratedOtp(code);
-    setForgotStep('otp');
-    setOtpTimer(60);
-    setSimulatedMailAlert(`[Simulated Secure Email to ${forgotEmail}]\nPassword Reset OTP Code: ${code}\nValid for 60 seconds.`);
-    addAuditLog(`Password reset OTP dispatched to ${forgotEmail}`, 'INFO');
+    const { error } = await supabase.auth.resetPasswordForEmail(forgotEmail.trim().toLowerCase(), {
+      redirectTo: window.location.origin + '/admin',
+    });
+    if (error) {
+      setSimulatedMailAlert('Unable to request password recovery. Please try again later.');
+      return;
+    }
+    setForgotStep('done');
+    setSimulatedMailAlert('If this address belongs to an account, Supabase will send a password recovery email.');
+    addAuditLog('Supabase password recovery requested', 'INFO');
   };
 
   const handleVerifyOtpAndReset = (e: React.FormEvent) => {
     e.preventDefault();
-    if (userOtpInput.trim() !== generatedOtp) {
-      alert('Invalid OTP code. Please enter the 6-digit confirmation code shown in the alert.');
-      return;
-    }
-    if (newAdminPassword.length < 6) {
-      alert('New password must contain at least 6 characters.');
-      return;
-    }
-    setAuthPassword(newAdminPassword);
-    setForgotStep('done');
-    addAuditLog(`Password reset confirmed and updated for ${forgotEmail}`, 'SUCCESS');
-    setTimeout(() => {
-      setShowForgotModal(false);
-      setForgotStep('email');
-      setSimulatedMailAlert(null);
-      setUserOtpInput('');
-      setNewAdminPassword('');
-    }, 2400);
+    setSimulatedMailAlert('Local OTP verification is disabled. Use the password recovery link sent by Supabase.');
   };
 
   // Project Handlers
@@ -720,7 +697,7 @@ export const AdminPortal: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <KeyRound className="w-4 h-4 text-white" />
                     <h3 className="font-bold text-sm uppercase text-[#EBEBE8]">
-                      Admin Password Reset (OTP Guard)
+                      Admin Password Recovery
                     </h3>
                   </div>
                   <button onClick={() => setShowForgotModal(false)} className="hover:text-white text-[#9E9E9A]">
@@ -749,7 +726,7 @@ export const AdminPortal: React.FC = () => {
                       type="submit"
                       className="w-full py-2.5 bg-[#EBEBE8] text-[#111111] hover:bg-white text-xs font-mono font-bold uppercase tracking-wider transition-all rounded-none"
                     >
-                      Dispatch 6-Digit OTP Code
+                      Send Supabase Recovery Email
                     </button>
                   </form>
                 )}
@@ -760,7 +737,7 @@ export const AdminPortal: React.FC = () => {
                       <div>OTP Code generated and sent to:</div>
                       <strong>{forgotEmail}</strong>
                       <div className="mt-1 text-[11px] text-[#9E9E9A]">
-                        (Check simulated notification banner or enter <strong>{generatedOtp}</strong>)
+                        Use the password recovery link sent to your email. Locally generated OTP codes are disabled.
                       </div>
                     </div>
 
@@ -821,10 +798,10 @@ export const AdminPortal: React.FC = () => {
                   <div className="py-6 text-center space-y-2">
                     <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
                     <h4 className="text-sm font-bold uppercase text-[#EBEBE8]">
-                      Password Updated Successfully
+                      Recovery Email Requested
                     </h4>
                     <p className="text-xs font-mono text-[#9E9E9A]">
-                      You can now log in using your newly confirmed administrator credentials.
+                      Follow the secure password recovery link sent by Supabase, then return here to sign in.
                     </p>
                   </div>
                 )}
