@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUpRight, FileText, Database } from 'lucide-react';
 import { usePortfolioStore } from '../store/usePortfolioStore';
 import { resolvePortfolioImage } from '../utils/imageUtils';
 import { DataBackgroundAnimation } from './DataBackgroundAnimation';
+import { ThreeHeroScene } from './ThreeHeroScene';
 
 export const HeroSection: React.FC = () => {
   const { settings } = usePortfolioStore();
@@ -26,6 +27,8 @@ export const HeroSection: React.FC = () => {
       >
         <DataBackgroundAnimation />
       </div>
+      {/* Scroll-reactive 3D object: decorative layer behind the hero content. */}
+      <ThreeHeroScene />
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 w-full grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 lg:gap-14 items-center my-auto">
         <div className="md:col-span-7 flex flex-col justify-center">
           <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 w-fit mb-4 text-[11px] font-mono tracking-widest text-[#111111] dark:text-[#EBEBE8] uppercase bg-white dark:bg-[#141412] border border-[#E2E2DE] dark:border-white/10">
