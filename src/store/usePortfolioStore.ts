@@ -416,6 +416,21 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
         }
         const updated = [data as ContactMessage, ...get().messages];
         set({ messages: updated });
+
+        // The inquiry is safely stored first; email delivery is handled by the server.
+        // A mail-provider outage must not make a successfully stored inquiry appear lost.
+        try {
+          const notification = await fetch('/api/contact-notification', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!notification.ok) {
+            console.warn('Inquiry saved, but email notification was not delivered. Check server email settings.');
+          }
+        } catch {
+          console.warn('Inquiry saved, but the email notification service could not be reached.');
+        }
         return true;
       }
 
