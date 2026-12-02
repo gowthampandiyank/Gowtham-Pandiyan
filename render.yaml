@@ -18,3 +18,9 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_NOTIFICATION_EMAIL
+        value: gowthampandiyan7@gmail.com
+      - key: CONTACT_FROM_EMAIL
+        sync: false
