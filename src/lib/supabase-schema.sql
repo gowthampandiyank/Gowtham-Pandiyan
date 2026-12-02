@@ -122,6 +122,28 @@ DROP POLICY IF EXISTS "Admin can modify projects" ON public.projects;
 DROP POLICY IF EXISTS "Admin can modify experience" ON public.experience;
 DROP POLICY IF EXISTS "Admin can read and delete messages" ON public.contact_messages;
 
+-- Make the policy migration safe to re-apply.
+DROP POLICY IF EXISTS "Public can view site settings" ON public.site_settings;
+DROP POLICY IF EXISTS "Public can view skills" ON public.skills;
+DROP POLICY IF EXISTS "Public can view projects" ON public.projects;
+DROP POLICY IF EXISTS "Public can view experience" ON public.experience;
+DROP POLICY IF EXISTS "Public submit contact messages" ON public.contact_messages;
+DROP POLICY IF EXISTS "Admins insert site settings" ON public.site_settings;
+DROP POLICY IF EXISTS "Admins update site settings" ON public.site_settings;
+DROP POLICY IF EXISTS "Admins delete site settings" ON public.site_settings;
+DROP POLICY IF EXISTS "Admins insert skills" ON public.skills;
+DROP POLICY IF EXISTS "Admins update skills" ON public.skills;
+DROP POLICY IF EXISTS "Admins delete skills" ON public.skills;
+DROP POLICY IF EXISTS "Admins insert projects" ON public.projects;
+DROP POLICY IF EXISTS "Admins update projects" ON public.projects;
+DROP POLICY IF EXISTS "Admins delete projects" ON public.projects;
+DROP POLICY IF EXISTS "Admins insert experience" ON public.experience;
+DROP POLICY IF EXISTS "Admins update experience" ON public.experience;
+DROP POLICY IF EXISTS "Admins delete experience" ON public.experience;
+DROP POLICY IF EXISTS "Admins read contact messages" ON public.contact_messages;
+DROP POLICY IF EXISTS "Admins update contact messages" ON public.contact_messages;
+DROP POLICY IF EXISTS "Admins delete contact messages" ON public.contact_messages;
+
 -- Public visitors can read portfolio content; only explicitly provisioned
 -- administrators can insert, update, or delete it.
 CREATE POLICY "Admins insert site settings" ON public.site_settings
