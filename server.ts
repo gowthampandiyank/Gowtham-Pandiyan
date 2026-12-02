@@ -239,7 +239,7 @@ async function startServer() {
       const email = sanitizeText(req.body?.email, 254);
       const subject = sanitizeText(req.body?.subject, 200) || 'Portfolio inquiry';
       const message = sanitizeText(req.body?.message, 5000);
-      if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !message) {
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
         res.status(400).json({ error: 'Please provide a valid contact inquiry.' });
         return;
       }
@@ -258,7 +258,7 @@ async function startServer() {
           to: [to],
           reply_to: email,
           subject: `New portfolio inquiry: ${subject}`,
-          html: `<h2>New portfolio inquiry</h2><p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p><p><strong>Subject:</strong> ${escapeHtml(subject)}</p><p><strong>Message:</strong></p><p>${escapeHtml(message).replace(/\\n/g, '<br>')}</p>`,
+          html: `<h2>New portfolio inquiry</h2><p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p><p><strong>Subject:</strong> ${escapeHtml(subject)}</p><p><strong>Message:</strong></p><p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
           text: `New portfolio inquiry\\n\\nName: ${name}\\nEmail: ${email}\\nSubject: ${subject}\\n\\nMessage:\\n${message}`,
         }),
       });
