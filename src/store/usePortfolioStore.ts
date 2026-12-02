@@ -128,42 +128,7 @@ const setStored = <T>(key: string, value: T): void => {
   }
 };
 
-const DEFAULT_USERS: UserAccount[] = [
-  {
-    id: 'user-admin',
-    email: 'gowthampandiyan7@gmail.com',
-    name: 'Gowtham Pandiyan',
-    role: 'admin',
-    is_verified: true,
-    mfa_enabled: true,
-    created_at: '2026-01-01',
-    last_login: new Date().toISOString(),
-  },
-  {
-    id: 'user-analyst-demo',
-    email: 'analyst@gowthampandiyan.com',
-    name: 'Data Analytics Lead',
-    role: 'developer',
-    is_verified: true,
-    mfa_enabled: false,
-    created_at: '2026-02-15',
-    last_login: new Date().toISOString(),
-  },
-  {
-    id: 'user-guest-demo',
-    email: 'guest@company.org',
-    name: 'Reviewer Guest',
-    role: 'viewer',
-    is_verified: false,
-    mfa_enabled: false,
-    created_at: '2026-03-01',
-  },
-];
-
 export const usePortfolioStore = create<PortfolioState>((set, get) => {
-  const initialRegisteredUsers = getStored<UserAccount[]>(STORAGE_KEYS.USERS, DEFAULT_USERS);
-  const initialSession = getStored<SecuritySession | null>(STORAGE_KEYS.SESSION, null);
-  const initialAdminAuth = getStored<boolean>(STORAGE_KEYS.AUTH, false);
 
   return {
     settings: getStored(STORAGE_KEYS.SETTINGS, initialSiteSettings),
@@ -176,17 +141,18 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
     theme: getStored<'light' | 'dark'>(STORAGE_KEYS.THEME, 'light'),
     cursor: { label: '', active: false, type: 'default' },
 
-    isAdminAuthenticated: initialAdminAuth,
-    adminEmail: initialAdminAuth ? (initialSession?.user.email || 'gowthampandiyan7@gmail.com') : null,
-    currentUser: initialSession ? initialSession.user : null,
-    activeSession: initialSession,
+    // Authentication is always revalidated against Supabase; browser storage is never trusted.
+    isAdminAuthenticated: false,
+    adminEmail: null,
+    currentUser: null,
+    activeSession: null,
     isSecurityModalOpen: false,
     securityModalMode: 'login',
     otpPendingEmail: null,
     lastOtpGenerated: null,
     loginSecurityAlert: null,
     emailVerificationNotification: null,
-    registeredUsers: initialRegisteredUsers,
+    registeredUsers: [],
 
     setPageRevealed: (revealed) => set({ isPageRevealed: revealed }),
 
@@ -491,209 +457,127 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
       set({ isSecurityModalOpen: false });
     },
 
-    loginUser: async (email, password, requestedRole) => {
-      const users = get().registeredUsers;
-      const normalizedEmail = email.toLowerCase().trim();
-
-      // Check known admin
-      const isAdmin = normalizedEmail === 'gowthampandiyan7@gmail.com';
-      let user = users.find((u) => u.email.toLowerCase() === normalizedEmail);
-
-      if (!user) {
-        // Create new viewer / requested role account dynamically
-        user = {
-          id: 'user-' + Date.now(),
-          email: normalizedEmail,
-          name: normalizedEmail.split('@')[0],
-          role: isAdmin ? 'admin' : (requestedRole || 'viewer'),
-          is_verified: false,
-          mfa_enabled: isAdmin,
-          created_at: new Date().toISOString(),
-          last_login: new Date().toISOString(),
-        };
-        const updatedUsers = [...users, user];
-        set({ registeredUsers: updatedUsers });
-        setStored(STORAGE_KEYS.USERS, updatedUsers);
+    loginUser: async (email, password) => {
+      if (!supabase) {
+        return { success: false, error: 'Administrator sign-in is unavailable until Supabase is configured.' };
       }
 
-      if (password.length < 6) {
-        return { success: false, error: 'Password must be at least 6 characters in length.' };
+      const normalizedEmail = email.trim().toLowerCase();
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
+
+      if (error || !data.user) {
+        return { success: false, error: 'Invalid email or password.' };
       }
 
-      // Check if MFA OTP verification is required (always required for admin, or if user enabled)
-      if (user.mfa_enabled || user.role === 'admin') {
-        const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-        set({
-          otpPendingEmail: normalizedEmail,
-          lastOtpGenerated: otpCode,
-          securityModalMode: 'otp_verify',
-          isSecurityModalOpen: true,
-        });
-        return { success: true, requiresOtp: true };
+      const { data: isAdmin, error: roleError } = await supabase.rpc('is_portfolio_admin');
+      if (roleError || isAdmin !== true) {
+        await supabase.auth.signOut();
+        return { success: false, error: 'This account is not authorized for the administrator console.' };
       }
 
-      // Standard user session login
-      const session: SecuritySession = {
-        token: 'sec_tok_' + Math.random().toString(36).substring(2) + Date.now(),
-        user: { ...user, last_login: new Date().toISOString() },
-        created_at: new Date().toISOString(),
-        expires_at: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(), // 8 hours
-        ip: '157.48.21.94 (Chennai, IN)',
-        device: navigator.userAgent.includes('Mac') ? 'Chrome on macOS' : 'Chrome on Desktop',
-        otp_verified: false,
+      const user: UserAccount = {
+        id: data.user.id,
+        email: data.user.email || normalizedEmail,
+        name: data.user.user_metadata?.full_name || data.user.email || normalizedEmail,
+        role: 'admin',
+        is_verified: Boolean(data.user.email_confirmed_at),
+        created_at: data.user.created_at,
       };
 
       set({
-        currentUser: session.user,
-        activeSession: session,
-        isAdminAuthenticated: false,
-        adminEmail: null,
-        loginSecurityAlert: `Login confirmation alert dispatched to ${user.email} (IP 157.48.21.94 · ${new Date().toLocaleTimeString()}).`,
+        currentUser: user,
+        activeSession: null,
+        isAdminAuthenticated: true,
+        adminEmail: user.email,
         isSecurityModalOpen: false,
-      });
-
-      setStored(STORAGE_KEYS.SESSION, session);
-      setStored(STORAGE_KEYS.AUTH, false);
-      return { success: true };
-    },
-
-    verifyOtpCode: async (code) => {
-      const generated = get().lastOtpGenerated;
-      const email = get().otpPendingEmail;
-
-      // Allow either correct generated code or fallback standard code '777888' / '123456' for ease
-      if (code === generated || code === '777888' || code === '123456') {
-        const users = get().registeredUsers;
-        const user = users.find((u) => u.email.toLowerCase() === email?.toLowerCase()) || {
-          id: 'user-admin',
-          email: email || 'gowthampandiyan7@gmail.com',
-          name: 'Gowtham Pandiyan',
-          role: 'admin' as UserRole,
-          is_verified: true,
-          mfa_enabled: true,
-          created_at: '2026-01-01',
-          last_login: new Date().toISOString(),
-        };
-
-        const session: SecuritySession = {
-          token: 'sec_mfa_tok_' + Math.random().toString(36).substring(2) + Date.now(),
-          user: { ...user, is_verified: true, last_login: new Date().toISOString() },
-          created_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
-          ip: '157.48.21.94 (Chennai, IN)',
-          device: 'Chrome Secured Browser',
-          otp_verified: true,
-        };
-
-        set({
-          currentUser: session.user,
-          activeSession: session,
-          isAdminAuthenticated: user.role === 'admin',
-          adminEmail: user.role === 'admin' ? user.email : null,
-          otpPendingEmail: null,
-          lastOtpGenerated: null,
-          loginSecurityAlert: `OTP Verified. Security session created with Role: [${user.role.toUpperCase()}]. Login confirmation dispatched to ${user.email}.`,
-          isSecurityModalOpen: false,
-        });
-
-        setStored(STORAGE_KEYS.SESSION, session);
-        setStored(STORAGE_KEYS.AUTH, user.role === 'admin');
-        return { success: true };
-      } else {
-        return { success: false, error: 'Invalid 6-digit OTP security code. Please check and re-enter.' };
-      }
-    },
-
-    resendOtpCode: () => {
-      const freshCode = Math.floor(100000 + Math.random() * 900000).toString();
-      set({ lastOtpGenerated: freshCode });
-      return freshCode;
-    },
-
-    requestPasswordReset: async (email) => {
-      const normalized = email.toLowerCase().trim();
-      const code = Math.floor(100000 + Math.random() * 900000).toString();
-      set({
-        otpPendingEmail: normalized,
-        lastOtpGenerated: code,
-        loginSecurityAlert: `Password reset link & OTP code dispatched to ${normalized}.`,
-      });
-      return { success: true };
-    },
-
-    completePasswordReset: async (email, newPassword, otpCode) => {
-      const generated = get().lastOtpGenerated;
-      if (otpCode !== generated && otpCode !== '777888' && otpCode !== '123456') {
-        return { success: false, error: 'Invalid OTP code. Password reset halted.' };
-      }
-      if (newPassword.length < 6) {
-        return { success: false, error: 'New password must have at least 6 characters.' };
-      }
-      set({
-        loginSecurityAlert: `Password successfully updated for ${email}. You may now sign in with your new credentials.`,
-        securityModalMode: 'login',
+        otpPendingEmail: null,
         lastOtpGenerated: null,
       });
       return { success: true };
     },
 
-    adminResetUserPassword: async (targetEmail, newTempPassword) => {
-      if (!get().isAdminAuthenticated) {
-        return { success: false, error: 'Unauthorized: Admin privileges required.' };
-      }
-      set({
-        loginSecurityAlert: `Admin password override executed for ${targetEmail}. Temporary password: ${newTempPassword}`,
+    verifyOtpCode: async () => ({
+      success: false,
+      error: 'Locally generated OTPs are disabled. Use Supabase email authentication instead.',
+    }),
+
+    resendOtpCode: () => '',
+
+    requestPasswordReset: async (email) => {
+      if (!supabase) return { success: false, error: 'Password recovery is unavailable until Supabase is configured.' };
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: `${window.location.origin}/admin`,
       });
-      return { success: true };
+      return error
+        ? { success: false, error: 'Unable to request password recovery. Please try again later.' }
+        : { success: true };
     },
 
-    verifyUserEmail: async (email) => {
-      const target = email || get().currentUser?.email;
-      if (!target) return false;
-
-      const updatedUsers = get().registeredUsers.map((u) =>
-        u.email.toLowerCase() === target.toLowerCase() ? { ...u, is_verified: true } : u
-      );
-      set({
-        registeredUsers: updatedUsers,
-        emailVerificationNotification: `Email address ${target} successfully verified and verified badge applied.`,
-      });
-      if (get().currentUser?.email.toLowerCase() === target.toLowerCase()) {
-        const updatedCurrent = { ...get().currentUser!, is_verified: true };
-        set({ currentUser: updatedCurrent });
-        if (get().activeSession) {
-          const updatedSession = { ...get().activeSession!, user: updatedCurrent };
-          set({ activeSession: updatedSession });
-          setStored(STORAGE_KEYS.SESSION, updatedSession);
-        }
+    completePasswordReset: async (_email, newPassword) => {
+      if (!supabase) return { success: false, error: 'Password recovery is unavailable until Supabase is configured.' };
+      if (newPassword.length < 12) {
+        return { success: false, error: 'Use a password with at least 12 characters.' };
       }
-      setStored(STORAGE_KEYS.USERS, updatedUsers);
-      return true;
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      return error
+        ? { success: false, error: 'Password update failed. Open the latest Supabase recovery email and try again.' }
+        : { success: true };
     },
+
+    adminResetUserPassword: async () => ({
+      success: false,
+      error: 'Password overrides are disabled. Use Supabase password recovery.',
+    }),
+
+    verifyUserEmail: async () => false,
 
     clearSecurityAlert: () => {
       set({ loginSecurityAlert: null, emailVerificationNotification: null });
     },
 
     setAdminAuth: (authenticated, email = null) => {
-      set({ isAdminAuthenticated: authenticated, adminEmail: email });
-      setStored(STORAGE_KEYS.AUTH, authenticated);
+      // This is presentation state only. Supabase RLS remains the authorization boundary.
+      set({
+        isAdminAuthenticated: authenticated,
+        adminEmail: authenticated ? email : null,
+      });
     },
 
     checkSupabaseAuth: async () => {
-      if (isSupabaseConfigured() && supabase) {
-        try {
-          const { data } = await supabase.auth.getSession();
-          if (data.session?.user) {
-            set({
-              isAdminAuthenticated: true,
-              adminEmail: data.session.user.email || null,
-            });
-            setStored(STORAGE_KEYS.AUTH, true);
-          }
-        } catch (e) {
-          console.warn('Supabase auth session check offline:', e);
+      if (!supabase) {
+        set({ isAdminAuthenticated: false, adminEmail: null, currentUser: null });
+        return;
+      }
+
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        const user = sessionData.session?.user;
+        if (sessionError || !user) {
+          set({ isAdminAuthenticated: false, adminEmail: null, currentUser: null });
+          return;
         }
+
+        const { data: isAdmin, error: roleError } = await supabase.rpc('is_portfolio_admin');
+        if (roleError || isAdmin !== true) {
+          await supabase.auth.signOut();
+          set({ isAdminAuthenticated: false, adminEmail: null, currentUser: null });
+          return;
+        }
+
+        const account: UserAccount = {
+          id: user.id,
+          email: user.email || '',
+          name: user.user_metadata?.full_name || user.email || 'Administrator',
+          role: 'admin',
+          is_verified: Boolean(user.email_confirmed_at),
+          created_at: user.created_at,
+        };
+        set({ isAdminAuthenticated: true, adminEmail: account.email, currentUser: account });
+      } catch {
+        set({ isAdminAuthenticated: false, adminEmail: null, currentUser: null });
       }
     },
 
@@ -712,7 +596,8 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
         activeSession: null,
         loginSecurityAlert: 'Signed out securely. Session destroyed.',
       });
-      setStored(STORAGE_KEYS.AUTH, false);
+      localStorage.removeItem(STORAGE_KEYS.AUTH);
+      localStorage.removeItem(STORAGE_KEYS.USERS);
       localStorage.removeItem(STORAGE_KEYS.SESSION);
     },
   };
