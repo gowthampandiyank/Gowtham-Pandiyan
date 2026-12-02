@@ -38,7 +38,7 @@ Password recovery is handled by Supabase email. The application no longer accept
 
 1. Sign in to Render and choose **New → Blueprint**.
 2. Connect `gowthampandiyank/Gowtham-Pandiyan` and select the repository's `render.yaml`.
-3. Create the service and wait for the build/deploy to complete.
+3. Create the service and wait for the build/deploy to complete. The blueprint selects Render's free instance; it may spin down when idle and take longer to wake. Upgrade only if you need an always-on service.
 4. In the Render service's Environment settings, provide:
    - `VITE_SUPABASE_URL`: your Supabase project URL
    - `VITE_SUPABASE_ANON_KEY`: your Supabase publishable/anon key
