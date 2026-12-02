@@ -1,19 +1,20 @@
 import React, { useEffect, useRef } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 interface SmoothScrollProps {
   children: React.ReactNode;
 }
 
+gsap.registerPlugin(ScrollTrigger);
+
 let activeLenis: Lenis | null = null;
 
 export const setSmoothScrollLocked = (locked: boolean) => {
   if (!activeLenis) return;
-  if (locked) {
-    activeLenis.stop();
-  } else {
-    activeLenis.start();
-  }
+  if (locked) activeLenis.stop();
+  else activeLenis.start();
 };
 
 export const smoothScrollTo = (target: number | string | HTMLElement, offset = 0) => {
@@ -34,10 +35,7 @@ export const smoothScrollTo = (target: number | string | HTMLElement, offset = 0
     top = el.getBoundingClientRect().top + window.scrollY + offset;
   }
 
-  window.scrollTo({
-    top: Math.max(0, top),
-    behavior: 'smooth',
-  });
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
 };
 
 export const SmoothScrollProvider: React.FC<SmoothScrollProps> = ({ children }) => {
@@ -62,20 +60,21 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProps> = ({ children }) 
     lenisRef.current = lenis;
     activeLenis = lenis;
 
-    let animId = 0;
-    function raf(time: number) {
-      lenis.raf(time);
-      animId = requestAnimationFrame(raf);
-    }
+    // Drive Lenis from GSAP's ticker so scroll and ScrollTrigger stay in sync.
+    const updateScrollTrigger = () => ScrollTrigger.update();
+    const updateLenis = (time: number) => lenis.raf(time * 1000);
 
-    animId = requestAnimationFrame(raf);
+    lenis.on('scroll', updateScrollTrigger);
+    gsap.ticker.add(updateLenis);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(animId);
-      if (activeLenis === lenis) {
-        activeLenis = null;
-      }
+      lenis.off('scroll', updateScrollTrigger);
+      gsap.ticker.remove(updateLenis);
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+      if (activeLenis === lenis) activeLenis = null;
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
