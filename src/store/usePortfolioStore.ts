@@ -397,25 +397,29 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
     },
 
     submitMessage: async (msgData) => {
-      const newMsg: ContactMessage = {
-        ...msgData,
-        id: 'msg-' + Date.now(),
-        created_at: new Date().toISOString(),
-        is_read: false,
-        confirmation_sent: true,
+      const payload = {
+        name: msgData.name.trim().slice(0, 120),
+        email: msgData.email.trim().slice(0, 254),
+        subject: msgData.subject.trim().slice(0, 200),
+        message: msgData.message.trim().slice(0, 10000),
       };
-      const updated = [newMsg, ...get().messages];
-      set({ messages: updated });
-      setStored(STORAGE_KEYS.MESSAGES, updated);
 
       if (isSupabaseConfigured() && supabase) {
-        try {
-          await supabase.from('contact_messages').insert([newMsg]);
-        } catch (err) {
-          console.error('Supabase insert message error:', err);
+        const { data, error } = await supabase
+          .from('contact_messages')
+          .insert([payload])
+          .select()
+          .single();
+        if (error || !data) {
+          console.error('Contact submission rejected by the server.');
+          return false;
         }
+        const updated = [data as ContactMessage, ...get().messages];
+        set({ messages: updated });
+        return true;
       }
-      return true;
+
+      return false;
     },
 
     markMessageRead: async (id) => {
