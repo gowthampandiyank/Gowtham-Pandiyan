@@ -669,14 +669,10 @@ export const AdminPortal: React.FC = () => {
               <span>Admin: <strong className="text-[#EBEBE8]">gowthampandiyan7@gmail.com</strong></span>
               <button
                 type="button"
-                onClick={() => {
-                  setAuthEmail('gowthampandiyan7@gmail.com');
-                  setAuthPassword('admin123');
-                  setUserCaptchaAnswer((captchaNum1 + captchaNum2).toString());
-                }}
+                onClick={() => setUserCaptchaAnswer((captchaNum1 + captchaNum2).toString())}
                 className="text-[#EBEBE8] hover:text-white hover:underline font-bold"
               >
-                Auto-fill &amp; Solve
+                Solve Challenge
               </button>
             </div>
             <div>Authorized role: Full portfolio mutation &amp; analytics logs management.</div>
@@ -708,7 +704,7 @@ export const AdminPortal: React.FC = () => {
                 {forgotStep === 'email' && (
                   <form onSubmit={handleRequestOtp} className="space-y-4">
                     <p className="text-xs font-mono text-[#9E9E9A]">
-                      Enter the registered administrator email address to dispatch a secure 6-digit confirmation OTP code.
+                      Enter your account email. Supabase will send a secure password recovery link if the account exists.
                     </p>
                     <div>
                       <label className="block text-xs font-mono uppercase text-[#9E9E9A] mb-1">
@@ -744,7 +740,7 @@ export const AdminPortal: React.FC = () => {
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-xs font-mono uppercase text-[#9E9E9A]">
-                          Enter 6-Digit Verification Code
+                          Recovery Link Verification
                         </label>
                         <span className="text-[10px] font-mono text-white font-bold">
                           Expires in: {otpTimer}s
@@ -788,7 +784,7 @@ export const AdminPortal: React.FC = () => {
                         type="submit"
                         className="flex-1 py-2.5 bg-[#EBEBE8] hover:bg-white text-[#111111] text-xs font-mono font-bold uppercase tracking-wider transition-all rounded-none"
                       >
-                        Verify OTP &amp; Update Password
+                        Continue
                       </button>
                     </div>
                   </form>
