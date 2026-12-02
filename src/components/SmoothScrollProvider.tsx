@@ -71,7 +71,6 @@ export const SmoothScrollProvider: React.FC<SmoothScrollProps> = ({ children }) 
     return () => {
       lenis.off('scroll', updateScrollTrigger);
       gsap.ticker.remove(updateLenis);
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
       if (activeLenis === lenis) activeLenis = null;
       lenis.destroy();
       lenisRef.current = null;
