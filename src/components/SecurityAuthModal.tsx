@@ -147,7 +147,7 @@ export const SecurityAuthModal: React.FC = () => {
       if (!res.success) {
         setErrorMessage(res.error || 'Invalid OTP code.');
       } else {
-        setSuccessMessage('OTP Verified successfully. Session unlocked.');
+        setSuccessMessage('Supabase session verified.');
       }
     } catch (err: any) {
       setErrorMessage(err.message || 'Verification error.');
@@ -167,7 +167,7 @@ export const SecurityAuthModal: React.FC = () => {
     setIsLoading(true);
     try {
       await requestPasswordReset(email);
-      setSuccessMessage(`Reset OTP code dispatched to ${email}. Check below for preview code.`);
+      setSuccessMessage(`If the account exists, Supabase has sent a password recovery link to ${email}.`);
       setAuthMode('admin_reset');
     } catch (err: any) {
       setErrorMessage('Failed to request password reset.');
@@ -238,7 +238,7 @@ export const SecurityAuthModal: React.FC = () => {
                 Security &amp; Access Control
               </h3>
               <span className="text-[11px] font-mono text-[#737373] dark:text-[#9E9E9A]">
-                RBAC · OTP · Session Encryption · CAPTCHA
+                Supabase Auth · Database Role Checks
               </span>
             </div>
           </div>
@@ -321,16 +321,7 @@ export const SecurityAuthModal: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setSelectedRole(r.id as UserRole);
-                        if (r.id === 'admin') {
-                          setEmail('gowthampandiyan7@gmail.com');
-                          setPassword('admin123');
-                        } else if (r.id === 'developer') {
-                          setEmail('analyst@gowthampandiyan.com');
-                          setPassword('analyst123');
-                        } else {
-                          setEmail('guest@company.org');
-                          setPassword('guest123');
-                        }
+                        // Role selection is display-only; authorization is determined by Supabase.
                       }}
                       className={`p-2.5 rounded-none border text-left transition-all ${
                         selectedRole === r.id
