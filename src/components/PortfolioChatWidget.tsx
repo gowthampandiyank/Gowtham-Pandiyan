@@ -111,7 +111,7 @@ export const PortfolioChatWidget: React.FC = () => {
           content: m.content,
         }));
 
-      const res = await fetch('/api/chat', {
+      const apiBase = (import.meta as any).env?.VITE_CHAT_API_URL?.replace(/\\/$/, '') || '';\n      if (!apiBase) {\n        throw new Error('AI service URL is not configured. Set VITE_CHAT_API_URL in GitHub repository Actions variables.');\n      }\n\n      const res = await fetch(`${apiBase}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
