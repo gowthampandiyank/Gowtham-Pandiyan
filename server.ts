@@ -216,6 +216,66 @@ async function startServer() {
     res.json({ ok: true });
   });
 
+  const contactNotificationRateLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error: 'Too many contact notifications. Please try again later.' },
+  });
+
+  app.post('/api/contact-notification', contactNotificationRateLimit, async (req: Request, res: Response) => {
+    try {
+      const apiKey = process.env.RESEND_API_KEY?.trim();
+      const to = process.env.CONTACT_NOTIFICATION_EMAIL?.trim() || 'gowthampandiyan7@gmail.com';
+      const from = process.env.CONTACT_FROM_EMAIL?.trim();
+
+      if (!apiKey || !from) {
+        res.status(503).json({ error: 'Email notifications are not configured.' });
+        return;
+      }
+
+      const name = sanitizeText(req.body?.name, 120);
+      const email = sanitizeText(req.body?.email, 254);
+      const subject = sanitizeText(req.body?.subject, 200) || 'Portfolio inquiry';
+      const message = sanitizeText(req.body?.message, 5000);
+      if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !message) {
+        res.status(400).json({ error: 'Please provide a valid contact inquiry.' });
+        return;
+      }
+
+      const escapeHtml = (value: string) =>
+        value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const emailResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [to],
+          reply_to: email,
+          subject: `New portfolio inquiry: ${subject}`,
+          html: `<h2>New portfolio inquiry</h2><p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p><p><strong>Subject:</strong> ${escapeHtml(subject)}</p><p><strong>Message:</strong></p><p>${escapeHtml(message).replace(/\\n/g, '<br>')}</p>`,
+          text: `New portfolio inquiry\\n\\nName: ${name}\\nEmail: ${email}\\nSubject: ${subject}\\n\\nMessage:\\n${message}`,
+        }),
+      });
+
+      if (!emailResponse.ok) {
+        console.error('[contact-notification] Email provider rejected the notification:', emailResponse.status);
+        res.status(502).json({ error: 'Email notification could not be sent.' });
+        return;
+      }
+
+      res.json({ ok: true });
+    } catch {
+      console.error('[contact-notification] Notification request failed.');
+      res.status(502).json({ error: 'Email notification could not be sent.' });
+    }
+  });
+
   app.post('/api/chat', chatRateLimit, async (req: Request, res: Response) => {
     try {
       const apiKey = process.env.GEMINI_API_KEY?.trim();
