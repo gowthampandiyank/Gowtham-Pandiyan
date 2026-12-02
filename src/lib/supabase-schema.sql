@@ -128,6 +128,7 @@ DROP POLICY IF EXISTS "Public can view skills" ON public.skills;
 DROP POLICY IF EXISTS "Public can view projects" ON public.projects;
 DROP POLICY IF EXISTS "Public can view experience" ON public.experience;
 DROP POLICY IF EXISTS "Public submit contact messages" ON public.contact_messages;
+DROP POLICY IF EXISTS "Anyone can submit contact message" ON public.contact_messages;
 DROP POLICY IF EXISTS "Admins insert site settings" ON public.site_settings;
 DROP POLICY IF EXISTS "Admins update site settings" ON public.site_settings;
 DROP POLICY IF EXISTS "Admins delete site settings" ON public.site_settings;
