@@ -55,6 +55,8 @@ export const SecurityAuthModal: React.FC = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [showConfirmResetPassword, setShowConfirmResetPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<UserRole>('viewer');
   const [otpInput, setOtpInput] = useState('');
   const [adminTargetEmail, setAdminTargetEmail] = useState('');
@@ -627,29 +629,51 @@ export const SecurityAuthModal: React.FC = () => {
                 <label className="block text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#9E9E9A] mb-1">
                   New Password (min 12 characters)
                 </label>
-                <input
-                  type="password"
-                  required
-                  minLength={12}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full px-3 py-2 rounded-lg bg-[#F5F5F3] dark:bg-[#0D0D0D] border border-[#D9D9D5] dark:border-[#262624] text-xs text-[#111111] dark:text-[#EBEBE8] focus:border-[#111111] dark:focus:border-white focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showResetPassword ? 'text' : 'password'}
+                    required
+                    minLength={12}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full px-3 pr-10 py-2 rounded-lg bg-[#F5F5F3] dark:bg-[#0D0D0D] border border-[#D9D9D5] dark:border-[#262624] text-xs text-[#111111] dark:text-[#EBEBE8] focus:border-[#111111] dark:focus:border-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPassword((visible) => !visible)}
+                    aria-label={showResetPassword ? 'Hide password' : 'Show password'}
+                    title={showResetPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] dark:text-[#9E9E9A]"
+                  >
+                    {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label className="block text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#9E9E9A] mb-1">
                   Confirm New Password
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full px-3 py-2 rounded-lg bg-[#F5F5F3] dark:bg-[#0D0D0D] border border-[#D9D9D5] dark:border-[#262624] text-xs text-[#111111] dark:text-[#EBEBE8] focus:border-[#111111] dark:focus:border-white focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showConfirmResetPassword ? 'text' : 'password'}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full px-3 pr-10 py-2 rounded-lg bg-[#F5F5F3] dark:bg-[#0D0D0D] border border-[#D9D9D5] dark:border-[#262624] text-xs text-[#111111] dark:text-[#EBEBE8] focus:border-[#111111] dark:focus:border-white focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmResetPassword((visible) => !visible)}
+                    aria-label={showConfirmResetPassword ? 'Hide password' : 'Show password'}
+                    title={showConfirmResetPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] dark:text-[#9E9E9A]"
+                  >
+                    {showConfirmResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               {errorMessage && (
