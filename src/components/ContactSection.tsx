@@ -75,12 +75,17 @@ export const ContactSection: React.FC = () => {
     try {
       setStatus('submitting');
       setLastSubmitTime(now);
-      await submitMessage({
+      const submitted = await submitMessage({
         name: cleanName,
         email: cleanEmail,
         subject: cleanSubject || 'Data Analytics Inquiry',
         message: cleanMessage,
       });
+      if (!submitted) {
+        setErrorMessage('Message could not be delivered. Please try again or email directly.');
+        setStatus('error');
+        return;
+      }
 
       setStatus('success');
       setFormData({
