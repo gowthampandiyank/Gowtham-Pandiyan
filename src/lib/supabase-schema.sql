@@ -104,13 +104,13 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
   SELECT EXISTS (
     SELECT 1
     FROM public.portfolio_admins AS admins
     WHERE admins.user_id = (SELECT auth.uid())
   );
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.is_portfolio_admin() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.is_portfolio_admin() TO authenticated;
