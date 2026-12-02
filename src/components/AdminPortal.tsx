@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Shield,
   Eye,
+  EyeOff,
   Calendar,
   AlertCircle,
   RefreshCw,
@@ -70,6 +71,8 @@ export const AdminPortal: React.FC = () => {
   // Login Form State & Permissions
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
+  const [showAuthPassword, setShowAuthPassword] = useState(false);
+  const [showNewAdminPassword, setShowNewAdminPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [adminRole, setAdminRole] = useState<'Super Administrator' | 'Analytics Auditor'>('Super Administrator');
@@ -605,14 +608,25 @@ export const AdminPortal: React.FC = () => {
                   Forgot Password?
                 </button>
               </div>
-              <input
-                type="password"
-                required
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-4 py-2.5 bg-[#0D0D0D] border border-[#262624] text-sm text-[#EBEBE8] focus:border-white focus:outline-none rounded-none"
-              />
+              <div className="relative">
+                <input
+                  type={showAuthPassword ? 'text' : 'password'}
+                  required
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full px-4 pr-11 py-2.5 bg-[#0D0D0D] border border-[#262624] text-sm text-[#EBEBE8] focus:border-white focus:outline-none rounded-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowAuthPassword((visible) => !visible)}
+                  aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
+                  title={showAuthPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9E9E9A] hover:text-white"
+                >
+                  {showAuthPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {/* Interactive Security CAPTCHA Challenge */}
@@ -761,15 +775,26 @@ export const AdminPortal: React.FC = () => {
                       <label className="block text-xs font-mono uppercase text-[#9E9E9A] mb-1">
                         New Administrator Password
                       </label>
-                      <input
-                        type="password"
-                        required
-                        minLength={6}
-                        value={newAdminPassword}
-                        onChange={(e) => setNewAdminPassword(e.target.value)}
-                        placeholder="At least 6 characters"
-                        className="w-full px-3 py-2 bg-[#0D0D0D] border border-[#262624] text-xs font-mono text-[#EBEBE8] focus:border-white focus:outline-none rounded-none"
-                      />
+                      <div className="relative">
+                        <input
+                          type={showNewAdminPassword ? 'text' : 'password'}
+                          required
+                          minLength={6}
+                          value={newAdminPassword}
+                          onChange={(e) => setNewAdminPassword(e.target.value)}
+                          placeholder="At least 6 characters"
+                          className="w-full px-3 pr-10 py-2 bg-[#0D0D0D] border border-[#262624] text-xs font-mono text-[#EBEBE8] focus:border-white focus:outline-none rounded-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowNewAdminPassword((visible) => !visible)}
+                          aria-label={showNewAdminPassword ? 'Hide password' : 'Show password'}
+                          title={showNewAdminPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9E9E9A] hover:text-white"
+                        >
+                          {showNewAdminPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-2 pt-2">
