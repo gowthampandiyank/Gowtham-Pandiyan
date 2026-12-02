@@ -36,6 +36,10 @@ export const ThreeHeroScene: React.FC = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.opacity = '0.76';
     mount.appendChild(renderer.domElement);
 
     const root = new THREE.Group();
