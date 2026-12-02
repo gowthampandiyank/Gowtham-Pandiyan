@@ -7,7 +7,7 @@ import { defineConfig } from 'vite';
 export default defineConfig(() => {
   return {
     // GitHub Pages deployment path
-    base: '/Gowtham-Pandiyan/',
+    base: '/',
 
     // Vite plugins
     plugins: [
