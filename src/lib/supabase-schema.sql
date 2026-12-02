@@ -144,6 +144,11 @@ DROP POLICY IF EXISTS "Admins read contact messages" ON public.contact_messages;
 DROP POLICY IF EXISTS "Admins update contact messages" ON public.contact_messages;
 DROP POLICY IF EXISTS "Admins delete contact messages" ON public.contact_messages;
 
+CREATE POLICY "Public can view site settings" ON public.site_settings FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Public can view skills" ON public.skills FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Public can view projects" ON public.projects FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Public can view experience" ON public.experience FOR SELECT TO anon, authenticated USING (true);
+
 -- Public visitors can read portfolio content; only explicitly provisioned
 -- administrators can insert, update, or delete it.
 CREATE POLICY "Admins insert site settings" ON public.site_settings
