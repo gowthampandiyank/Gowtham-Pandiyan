@@ -43,12 +43,24 @@ Password recovery is handled by Supabase email. The application no longer accept
    - `VITE_SUPABASE_URL`: your Supabase project URL
    - `VITE_SUPABASE_ANON_KEY`: your Supabase publishable/anon key
    - `GEMINI_API_KEY`: your Gemini API key (server-only)
+   - `RESEND_API_KEY`: an API key from your Resend account (server-only)
+   - `CONTACT_NOTIFICATION_EMAIL`: the inbox that should receive new inquiry alerts (defaults to `gowthampandiyan7@gmail.com` in the Render blueprint)
+   - `CONTACT_FROM_EMAIL`: a sender address on a domain verified in Resend, for example `Portfolio <notifications@yourdomain.com>`
    - `APP_URL`: your actual Render service URL, without a trailing slash
 5. Trigger a redeploy after adding environment variables.
 
 The Supabase anon key is designed to be public. RLS is the security boundary. Never configure `SUPABASE_SERVICE_ROLE_KEY` in the browser or any `VITE_*` variable.
 
-## 5. Verify before using the admin console
+## 5. Enable inquiry email notifications
+
+1. Create a Resend account and add/verify a domain you control.
+2. Create an API key in Resend.
+3. In Render → your service → Environment, set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` using the verified sender address. Set `CONTACT_NOTIFICATION_EMAIL` to the inbox where you want new inquiries delivered.
+4. Save the environment changes and redeploy. Submit a test inquiry through the live Contact form and check the destination inbox (including spam).
+
+The form stores the inquiry in Supabase first, then requests a server-side email notification. If the email provider is temporarily unavailable, the inquiry remains saved in Supabase. The API key and sender settings are never sent to the browser.
+
+## 6. Verify before using the admin console
 
 - Open the public portfolio and verify that projects, skills, experience, and settings still load.
 - Submit a test contact message and confirm it appears in the admin console.
