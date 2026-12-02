@@ -48,8 +48,7 @@ export default function App() {
 
   // Initial data sync and auth check
   useEffect(() => {
-    fetchData();
-    checkSupabaseAuth();
+    checkSupabaseAuth().finally(() => fetchData());
   }, []);
 
   return (
