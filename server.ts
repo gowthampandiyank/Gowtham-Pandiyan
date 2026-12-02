@@ -1,5 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import type { Request, Response } from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,13 +182,41 @@ async function startServer() {
   const __filename = fileURLToPath(import.meta.url);
   const __dirname = path.dirname(__filename);
 
-  app.use(express.json({ limit: '512kb' }));
+  app.disable('x-powered-by');
+  app.use(helmet({ contentSecurityPolicy: false }));
+  const allowedOrigins = new Set(
+    [process.env.APP_URL, 'http://localhost:5173', 'http://localhost:3000']
+      .filter((origin): origin is string => Boolean(origin))
+      .map((origin) => origin.replace(/\/$/, ''))
+  );
+  app.use(cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin.replace(/\/$/, ''))) {
+        callback(null, true);
+      } else {
+        callback(new Error('Origin is not allowed by CORS.'));
+      }
+    },
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: false,
+    maxAge: 600,
+  }));
+  app.use(express.json({ limit: '256kb' }));
+
+  const chatRateLimit = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    limit: 20,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: { error: 'Too many chat requests. Please try again later.' },
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true });
   });
 
-  app.post('/api/chat', async (req: Request, res: Response) => {
+  app.post('/api/chat', chatRateLimit, async (req: Request, res: Response) => {
     try {
       const apiKey = process.env.GEMINI_API_KEY?.trim();
       if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -320,8 +351,10 @@ async function startServer() {
         }
       }
 
-      console.error('[/api/chat] Error:', message);
-      res.status(status).json({ error: message });
+      console.error('[/api/chat] Request failed with status:', status);
+      res.status(status >= 400 && status < 500 ? status : 502).json({
+        error: 'Unable to generate a response right now. Please try again later.',
+      });
     }
   });
 
