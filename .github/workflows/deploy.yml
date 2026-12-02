@@ -32,6 +32,11 @@ jobs:
       - name: Build Vite site
         run: npm run build
 
+      # GitHub Pages serves unknown deep links from 404.html.
+      # Copy the built app shell so React Router can resolve /admin.
+      - name: Enable SPA routes on GitHub Pages
+        run: cp dist/index.html dist/404.html
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
