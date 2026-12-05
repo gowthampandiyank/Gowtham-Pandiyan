@@ -527,145 +527,102 @@ export const AdminPortal: React.FC = () => {
     setTimeout(() => setSettingsSaved(false), 3000);
   };
 
-  // LOGIN SCREEN
-  // LOGIN SCREEN - Classic Dedicated Dark Console Theme
+  // LOGIN SCREEN — compact sign-in layout inspired by the supplied reference
   if (!isAdminAuthenticated) {
     return (
-      <div className="dark bg-[#0D0D0D] text-[#EBEBE8] min-h-screen pt-32 pb-24 flex items-center justify-center px-6 admin-grid-bg selection:bg-white selection:text-[#111111]">
+      <div className="min-h-screen bg-[#0b0b0b] text-white flex items-center justify-center px-5 py-12 selection:bg-white selection:text-black">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md bg-[#141412] p-8 md:p-10 border border-[#262624] shadow-2xl relative rounded-none"
+          className="w-full max-w-[455px]"
         >
-          {/* Header */}
-          <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#262624]">
-            <div className="p-2.5 bg-[#1F1F1D] text-[#EBEBE8] border border-[#262624] rounded-none">
-              <Lock className="w-5 h-5" />
+          <div className="mb-8">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.2em] uppercase text-white/55 mb-3">
+              <Lock className="w-4 h-4" /> Secure administrator access
             </div>
-            <div>
-              <h2 className="text-xl font-bold uppercase tracking-tight text-[#EBEBE8]">
-                Admin Console
-              </h2>
-              <span className="text-xs font-mono text-[#9E9E9A] flex items-center gap-1.5 mt-0.5">
-                <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                <span>Protected by Brute-Force &amp; Role Guard</span>
-              </span>
-            </div>
+            <h2 className="text-3xl font-semibold tracking-tight">Welcome back</h2>
+            <p className="text-sm text-white/55 mt-2">Sign in to manage your portfolio.</p>
           </div>
 
-          {/* Simulated Email Dispatch Alert Banner */}
           {simulatedMailAlert && (
-            <div className="mb-5 p-3.5 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono whitespace-pre-line rounded-none flex items-start gap-2">
-              <Mail className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{simulatedMailAlert}</span>
+            <div role="status" className="mb-5 p-3 border border-amber-500/40 bg-amber-500/10 text-amber-200 text-sm">
+              {simulatedMailAlert}
             </div>
           )}
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            {/* Role & Permissions Level Selector */}
+          <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#9E9E9A] mb-1.5">
-                Access Permission Level
-              </label>
-              <select
-                value={adminRole}
-                onChange={(e) => setAdminRole(e.target.value as any)}
-                className="w-full px-3 py-2 bg-[#0D0D0D] border border-[#262624] text-xs font-mono text-[#EBEBE8] focus:border-white focus:outline-none rounded-none"
-              >
-                <option value="Super Administrator">Super Administrator (Full Read &amp; Write Access)</option>
-                <option value="Analytics Auditor">Analytics Auditor (Read-Only Audit Mode)</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#9E9E9A] mb-1.5">
-                Admin Email
-              </label>
+              <label htmlFor="admin-email" className="block text-sm font-semibold mb-2">Email</label>
               <input
+                id="admin-email"
                 type="email"
                 required
+                autoComplete="username"
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
-                placeholder="gowthampandiyan7@gmail.com"
-                className="w-full px-4 py-2.5 bg-[#0D0D0D] border border-[#262624] text-sm text-[#EBEBE8] focus:border-white focus:outline-none rounded-none"
+                placeholder="you@example.com"
+                className="w-full h-[50px] px-4 bg-transparent border border-white/40 text-white placeholder:text-white/35 focus:border-sky-300 focus:outline-none transition-colors"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-mono uppercase tracking-wider text-[#9E9E9A]">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowForgotModal(true);
-                    setForgotStep('email');
-                  }}
-                  className="text-[11px] font-mono text-[#EBEBE8] underline hover:text-white"
-                >
-                  Forgot Password?
-                </button>
-              </div>
-              <div className="relative">
+              <label htmlFor="admin-password" className="block text-sm font-semibold mb-2">Password</label>
+              <div className="flex border border-white/40 focus-within:border-sky-300 transition-colors">
                 <input
+                  id="admin-password"
                   type={showAuthPassword ? 'text' : 'password'}
                   required
+                  autoComplete="current-password"
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full px-4 pr-11 py-2.5 bg-[#0D0D0D] border border-[#262624] text-sm text-[#EBEBE8] focus:border-white focus:outline-none rounded-none"
+                  placeholder="Enter your password"
+                  className="w-full h-[48px] px-4 bg-transparent text-white placeholder:text-white/35 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowAuthPassword((visible) => !visible)}
                   aria-label={showAuthPassword ? 'Hide password' : 'Show password'}
-                  title={showAuthPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9E9E9A] hover:text-white"
+                  className="w-12 shrink-0 border-l border-white/30 grid place-items-center text-white/75 hover:text-white"
                 >
-                  {showAuthPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showAuthPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
+              <button
+                type="button"
+                onClick={() => { setShowForgotModal(true); setForgotStep('email'); }}
+                className="mt-3 text-sm text-white/65 hover:text-white transition-colors"
+              >
+                Forgot password?
+              </button>
             </div>
 
-            {/* Interactive Security CAPTCHA Challenge */}
-            <div className="p-3 bg-[#111111] border border-[#262624] rounded-none space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono text-[#9E9E9A]">
-                <span className="flex items-center gap-1.5 font-bold text-[#EBEBE8]">
-                  <Shield className="w-3.5 h-3.5 text-white" />
-                  <span>Security CAPTCHA</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={generateCaptcha}
-                  className="hover:text-white flex items-center gap-1 text-[11px]"
-                  title="Generate new challenge"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span>Refresh</span>
-                </button>
+            <div className="border border-white/20 bg-white/[0.03] p-3 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold tracking-wide text-white/75">SECURITY CHECK</span>
+                <button type="button" onClick={generateCaptcha} className="text-xs text-white/60 hover:text-white underline">New code</button>
               </div>
-
-              <div className="flex items-center gap-3">
-                <div className="px-3 py-2 bg-white/5 border border-dashed border-[#333] font-mono text-sm font-bold text-[#EBEBE8] select-none tracking-wider rounded-none">
+              <div className="flex gap-3 items-center">
+                <div aria-label="Six-character CAPTCHA" className="min-w-[112px] text-center px-3 py-2 bg-white text-[#111] font-mono font-bold tracking-[0.25em] select-none">
                   {captchaCode}
                 </div>
                 <input
                   type="text"
                   required
                   value={userCaptchaAnswer}
-                  onChange={(e) => setUserCaptchaAnswer(e.target.value)}
-                  placeholder="Enter 6 characters"
+                  onChange={(e) => setUserCaptchaAnswer(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))}
+                  placeholder="6 letters/numbers"
                   maxLength={6}
                   autoComplete="off"
-                  className="flex-1 px-3 py-2 bg-[#0D0D0D] border border-[#262624] text-sm text-[#EBEBE8] focus:border-white focus:outline-none font-mono rounded-none"
+                  aria-label="Enter CAPTCHA code"
+                  className="min-w-0 flex-1 h-[42px] px-3 bg-transparent border border-white/35 text-white font-mono tracking-widest placeholder:tracking-normal placeholder:text-white/35 focus:border-sky-300 focus:outline-none"
                 />
               </div>
+              {captchaError && <p className="text-xs text-red-300">Please enter the displayed code.</p>}
             </div>
 
             {authError && (
-              <div className="flex items-center gap-2 text-xs font-mono text-red-400">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <div role="alert" className="flex items-start gap-2 p-3 border border-red-400/40 bg-red-500/10 text-sm text-red-200">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{authError}</span>
               </div>
             )}
@@ -673,24 +630,48 @@ export const AdminPortal: React.FC = () => {
             <button
               type="submit"
               disabled={isLoggingIn}
-              className="w-full py-3.5 bg-[#EBEBE8] text-[#111111] text-xs font-bold uppercase tracking-widest hover:bg-white transition-all rounded-none shadow-sm disabled:opacity-60"
+              className="w-full h-[60px] bg-white text-[#0b0b0b] text-lg font-medium hover:bg-white/90 transition-colors disabled:opacity-60"
             >
-              {isLoggingIn ? 'Verifying & Authenticating...' : `Sign In as ${adminRole === 'Super Administrator' ? 'Admin' : 'Auditor'}`}
+              {isLoggingIn ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-[#262624] text-[11px] font-mono text-[#9E9E9A] space-y-2">
-            <div className="flex items-center justify-between">
-              <span>Admin: <strong className="text-[#EBEBE8]">gowthampandiyan7@gmail.com</strong></span>
+          <div className="flex items-center gap-5 my-8 text-sm text-white/55">
+            <span className="h-px bg-white/25 flex-1" />
+            <span>Or continue with</span>
+            <span className="h-px bg-white/25 flex-1" />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2">
+            {(['GitHub', 'Google', 'SSO'] as const).map((provider) => (
               <button
+                key={provider}
                 type="button"
-                onClick={() => setUserCaptchaAnswer(captchaCode)}
-                className="text-[#EBEBE8] hover:text-white hover:underline font-bold"
+                disabled
+                title={provider + ' sign-in is not configured in Supabase yet'}
+                className="h-[50px] border border-white/35 text-sm text-white/55 cursor-not-allowed"
               >
-                Solve Challenge
+                {provider}
               </button>
-            </div>
-            <div>Authorized role: Full portfolio mutation &amp; analytics logs management.</div>
+            ))}
+          </div>
+          <p className="text-center text-xs text-white/40 mt-3">Social sign-in becomes available after its provider is enabled in Supabase.</p>
+
+          <div className="text-center mt-7">
+            <button
+              type="button"
+              onClick={() => setActiveTab('security')}
+              className="text-sm text-white/65 hover:text-white underline underline-offset-4"
+            >
+              More options
+            </button>
+          </div>
+
+          <div className="text-center mt-10 text-sm text-white/55">
+            Administrator access only. <span className="text-white/80">No public account registration.</span>
+          </div>
+          <div className="mt-8 flex items-center justify-center gap-2 text-[11px] text-white/35">
+            <ShieldCheck className="w-3.5 h-3.5" /> Protected by Supabase authentication and admin-role verification
           </div>
         </motion.div>
 
