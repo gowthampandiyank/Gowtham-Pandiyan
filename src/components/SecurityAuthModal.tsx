@@ -63,8 +63,7 @@ export const SecurityAuthModal: React.FC = () => {
   const [adminNewTempPassword, setAdminNewTempPassword] = useState('');
 
   // CAPTCHA verification challenge
-  const [captchaNum1, setCaptchaNum1] = useState(7);
-  const [captchaNum2, setCaptchaNum2] = useState(4);
+  const [captchaCode, setCaptchaCode] = useState('');
   const [captchaAnswer, setCaptchaAnswer] = useState('');
   const [captchaError, setCaptchaError] = useState('');
 
@@ -83,10 +82,11 @@ export const SecurityAuthModal: React.FC = () => {
 
   // Regenerate CAPTCHA
   const generateNewCaptcha = () => {
-    const n1 = Math.floor(Math.random() * 8) + 2;
-    const n2 = Math.floor(Math.random() * 8) + 2;
-    setCaptchaNum1(n1);
-    setCaptchaNum2(n2);
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(6);
+    if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+    else bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * 256); });
+    setCaptchaCode(Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join(''));
     setCaptchaAnswer('');
     setCaptchaError('');
   };
@@ -116,8 +116,8 @@ export const SecurityAuthModal: React.FC = () => {
     setErrorMessage('');
 
     // Validate CAPTCHA
-    if (parseInt(captchaAnswer) !== captchaNum1 + captchaNum2) {
-      setCaptchaError('Incorrect security CAPTCHA answer. Please recalculate.');
+    if (captchaAnswer.trim().toUpperCase() !== captchaCode) {
+      setCaptchaError('Incorrect security CAPTCHA code. Please try again.');
       return;
     }
 
@@ -412,17 +412,19 @@ export const SecurityAuthModal: React.FC = () => {
 
                 <div className="flex items-center gap-3">
                   <div className="px-4 py-2 rounded bg-white dark:bg-[#0D0D0D] border border-[#D9D9D5] dark:border-[#262624] font-mono text-sm font-bold text-[#111111] dark:text-white select-none tracking-widest">
-                    {captchaNum1} + {captchaNum2} = ?
+                    {captchaCode}
                   </div>
                   <input
-                    type="number"
+                    type="text"
                     required
+                    maxLength={6}
+                    autoComplete="off"
                     value={captchaAnswer}
                     onChange={(e) => {
                       setCaptchaAnswer(e.target.value);
                       setCaptchaError('');
                     }}
-                    placeholder="Enter sum"
+                    placeholder="Enter 6 characters"
                     className="w-28 px-3 py-2 rounded bg-white dark:bg-[#0D0D0D] border border-[#D9D9D5] dark:border-[#262624] text-xs text-[#111111] dark:text-[#EBEBE8] focus:border-[#111111] dark:focus:border-white focus:outline-none"
                   />
                 </div>
