@@ -111,7 +111,7 @@ export const PortfolioChatWidget: React.FC = () => {
           content: m.content,
         }));
 
-      const apiBase = (import.meta as any).env?.VITE_CHAT_API_URL?.replace(/\/$/, '') || '';
+      const apiBase = ((import.meta as any).env?.VITE_CHAT_API_URL || (import.meta as any).env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
       if (!apiBase) {
         throw new Error('AI service URL is not configured. Set VITE_CHAT_API_URL in the hosting environment.');
       }

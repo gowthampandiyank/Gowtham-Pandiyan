@@ -78,8 +78,7 @@ export const AdminPortal: React.FC = () => {
   const [adminRole, setAdminRole] = useState<'Super Administrator' | 'Analytics Auditor'>('Super Administrator');
 
   // Security CAPTCHA Challenge State
-  const [captchaNum1, setCaptchaNum1] = useState(7);
-  const [captchaNum2, setCaptchaNum2] = useState(8);
+  const [captchaCode, setCaptchaCode] = useState('');
   const [userCaptchaAnswer, setUserCaptchaAnswer] = useState('');
   const [captchaError, setCaptchaError] = useState(false);
 
@@ -122,10 +121,11 @@ export const AdminPortal: React.FC = () => {
   ]);
 
   const generateCaptcha = () => {
-    const n1 = Math.floor(Math.random() * 12) + 3;
-    const n2 = Math.floor(Math.random() * 12) + 4;
-    setCaptchaNum1(n1);
-    setCaptchaNum2(n2);
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = new Uint8Array(6);
+    if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(bytes);
+    else bytes.forEach((_, i) => { bytes[i] = Math.floor(Math.random() * 256); });
+    setCaptchaCode(Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join(''));
     setUserCaptchaAnswer('');
     setCaptchaError(false);
   };
@@ -245,8 +245,7 @@ export const AdminPortal: React.FC = () => {
     e.preventDefault();
     setAuthError('');
 
-    const expectedSum = captchaNum1 + captchaNum2;
-    if (parseInt(userCaptchaAnswer.trim(), 10) !== expectedSum) {
+    if (userCaptchaAnswer.trim().toUpperCase() !== captchaCode) {
       setCaptchaError(true);
       setAuthError('Security challenge incorrect. Please try again.');
       generateCaptcha();
@@ -649,14 +648,16 @@ export const AdminPortal: React.FC = () => {
 
               <div className="flex items-center gap-3">
                 <div className="px-3 py-2 bg-white/5 border border-dashed border-[#333] font-mono text-sm font-bold text-[#EBEBE8] select-none tracking-wider rounded-none">
-                  {captchaNum1} + {captchaNum2} = ?
+                  {captchaCode}
                 </div>
                 <input
                   type="text"
                   required
                   value={userCaptchaAnswer}
                   onChange={(e) => setUserCaptchaAnswer(e.target.value)}
-                  placeholder="Answer"
+                  placeholder="Enter 6 characters"
+                  maxLength={6}
+                  autoComplete="off"
                   className="flex-1 px-3 py-2 bg-[#0D0D0D] border border-[#262624] text-sm text-[#EBEBE8] focus:border-white focus:outline-none font-mono rounded-none"
                 />
               </div>
@@ -683,7 +684,7 @@ export const AdminPortal: React.FC = () => {
               <span>Admin: <strong className="text-[#EBEBE8]">gowthampandiyan7@gmail.com</strong></span>
               <button
                 type="button"
-                onClick={() => setUserCaptchaAnswer((captchaNum1 + captchaNum2).toString())}
+                onClick={() => setUserCaptchaAnswer(captchaCode)}
                 className="text-[#EBEBE8] hover:text-white hover:underline font-bold"
               >
                 Solve Challenge

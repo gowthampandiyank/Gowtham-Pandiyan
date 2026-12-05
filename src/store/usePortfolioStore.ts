@@ -443,16 +443,23 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
         // The inquiry is safely stored first; email delivery is handled by the server.
         // A mail-provider outage must not make a successfully stored inquiry appear lost.
         try {
-          const notification = await fetch('/api/contact-notification', {
+          const apiBase = ((import.meta as any).env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
+          if (!apiBase) {
+            console.warn('Inquiry saved, but email delivery is not configured: VITE_API_BASE_URL is missing.');
+            return false;
+          }
+          const notification = await fetch(`${apiBase}/api/contact-notification`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
           if (!notification.ok) {
             console.warn('Inquiry saved, but email notification was not delivered. Check server email settings.');
+            return false;
           }
         } catch {
           console.warn('Inquiry saved, but the email notification service could not be reached.');
+          return false;
         }
         return true;
       }
