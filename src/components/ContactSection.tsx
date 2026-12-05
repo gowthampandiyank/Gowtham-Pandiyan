@@ -18,20 +18,20 @@ export const ContactSection: React.FC = () => {
   const { settings, submitMessage, setCursor, resetCursor, isLoading, theme } = usePortfolioStore();
   const isDark = theme === 'dark';
 
-  if (isLoading) {
-    return <ContactSkeleton />;
-  }
-
+  // Hooks must run on every render, including while the portfolio data is loading.
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     subject: '',
     message: '',
   });
-
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [lastSubmitTime, setLastSubmitTime] = useState<number>(0);
+
+  if (isLoading) {
+    return <ContactSkeleton />;
+  }
 
   // XSS Defense Input Sanitizer
   const sanitizeText = (input: string): string => {
