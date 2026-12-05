@@ -76,6 +76,7 @@ export const AdminPortal: React.FC = () => {
   const [authError, setAuthError] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [adminRole, setAdminRole] = useState<'Super Administrator' | 'Analytics Auditor'>('Super Administrator');
+  const [showMoreLoginOptions, setShowMoreLoginOptions] = useState(false);
 
   // Security CAPTCHA Challenge State
   const [captchaCode, setCaptchaCode] = useState('');
@@ -660,11 +661,15 @@ export const AdminPortal: React.FC = () => {
           <div className="text-center mt-7">
             <button
               type="button"
-              onClick={() => setActiveTab('security')}
+              onClick={() => setShowMoreLoginOptions((visible) => !visible)}
+              aria-expanded={showMoreLoginOptions}
               className="text-sm text-white/65 hover:text-white underline underline-offset-4"
             >
-              More options
+              {showMoreLoginOptions ? 'Hide options' : 'More options'}
             </button>
+            {showMoreLoginOptions && (
+              <p className="mt-3 text-xs leading-5 text-white/50">Use your registered administrator email and password. If you cannot sign in, use Forgot password to request a secure recovery email. Public registration is disabled.</p>
+            )}
           </div>
 
           <div className="text-center mt-10 text-sm text-white/55">
