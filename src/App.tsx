@@ -17,7 +17,6 @@ import { TermsPage } from './pages/TermsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AdminPortal } from './components/AdminPortal';
 import { SecurityAuthModal } from './components/SecurityAuthModal';
-import { PortfolioChatWidget } from './components/PortfolioChatWidget';
 import { Preloader } from './components/Preloader';
 
 import { usePortfolioStore } from './store/usePortfolioStore';
@@ -58,38 +57,35 @@ export default function App() {
         <Preloader onRevealStart={() => setPageRevealed(true)} />
 
         <div className="min-h-screen flex flex-col justify-between selection:bg-[#111111] selection:text-white dark:selection:bg-white dark:selection:text-[#111111] relative pb-16 md:pb-0">
-        {/* Global Scroll Progress Bar */}
-        <ScrollProgress />
+          {/* Global Scroll Progress Bar */}
+          <ScrollProgress />
 
-        {/* Floating / Sticky Navigation Bar */}
-        <Navbar />
+          {/* Floating / Sticky Navigation Bar */}
+          <Navbar />
 
-        {/* Global Security & Auth Modal */}
-        <SecurityAuthModal />
+          {/* Global Security & Auth Modal */}
+          <SecurityAuthModal />
 
-        {/* Route views with smooth reveal wrapper (strictly in foreground at z-10) */}
-        <SectionReveal className="flex-1 relative z-10">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/work" element={<WorkPage />} />
-            <Route path="/projects" element={<WorkPage />} />
-            <Route path="/experience" element={<ExperiencePage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/admin" element={<AdminPortal />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </SectionReveal>
+          {/* Route views with smooth reveal wrapper (strictly in foreground at z-10) */}
+          <SectionReveal className="flex-1 relative z-10">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/work" element={<WorkPage />} />
+              <Route path="/projects" element={<WorkPage />} />
+              <Route path="/experience" element={<ExperiencePage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/admin" element={<AdminPortal />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </SectionReveal>
 
-        {/* Footer */}
-        <Footer />
-      </div>
-
-      {/* Persistent Portfolio AI Chat Widget */}
-      <PortfolioChatWidget />
-    </SmoothScrollProvider>
+          {/* Footer */}
+          <Footer />
+        </div>
+      </SmoothScrollProvider>
     </>
   );
 }
