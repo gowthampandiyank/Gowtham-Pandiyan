@@ -248,23 +248,30 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
     },
 
     addProject: async (projectData) => {
+      if (isSupabaseConfigured() && supabase) {
+        const { data, error } = await supabase
+          .from('projects')
+          .insert([projectData])
+          .select()
+          .single();
+        if (error || !data) {
+          console.error('Supabase add project error:', error?.message || 'No project returned.');
+          return false;
+        }
+        const updated = [...get().projects, data as Project];
+        set({ projects: updated });
+        setStored(STORAGE_KEYS.PROJECTS, updated);
+        return true;
+      }
+
       const newProj: Project = {
         ...projectData,
         id: 'proj-' + Date.now(),
         created_at: new Date().toISOString().split('T')[0],
       } as Project;
-
       const updated = [...get().projects, newProj];
       set({ projects: updated });
       setStored(STORAGE_KEYS.PROJECTS, updated);
-
-      if (isSupabaseConfigured() && supabase) {
-        try {
-          await supabase.from('projects').insert([newProj]);
-        } catch (err) {
-          console.error('Supabase add project error:', err);
-        }
-      }
       return true;
     },
 
@@ -299,6 +306,22 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
     },
 
     addSkill: async (skillData) => {
+      if (isSupabaseConfigured() && supabase) {
+        const { data, error } = await supabase
+          .from('skills')
+          .insert([skillData])
+          .select()
+          .single();
+        if (error || !data) {
+          console.error('Supabase add skill error:', error?.message || 'No skill returned.');
+          return false;
+        }
+        const updated = [...get().skills, data as SkillItem];
+        set({ skills: updated });
+        setStored(STORAGE_KEYS.SKILLS, updated);
+        return true;
+      }
+
       const newSkill: SkillItem = {
         ...skillData,
         id: 'skill-' + Date.now(),
@@ -306,14 +329,6 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
       const updated = [...get().skills, newSkill];
       set({ skills: updated });
       setStored(STORAGE_KEYS.SKILLS, updated);
-
-      if (isSupabaseConfigured() && supabase) {
-        try {
-          await supabase.from('skills').insert([newSkill]);
-        } catch (err) {
-          console.error('Supabase add skill error:', err);
-        }
-      }
       return true;
     },
 
@@ -348,6 +363,22 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
     },
 
     addExperience: async (expData) => {
+      if (isSupabaseConfigured() && supabase) {
+        const { data, error } = await supabase
+          .from('experience')
+          .insert([expData])
+          .select()
+          .single();
+        if (error || !data) {
+          console.error('Supabase add experience error:', error?.message || 'No experience returned.');
+          return false;
+        }
+        const updated = [...get().experience, data as ExperienceItem];
+        set({ experience: updated });
+        setStored(STORAGE_KEYS.EXPERIENCE, updated);
+        return true;
+      }
+
       const newExp: ExperienceItem = {
         ...expData,
         id: 'exp-' + Date.now(),
@@ -355,14 +386,6 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => {
       const updated = [...get().experience, newExp];
       set({ experience: updated });
       setStored(STORAGE_KEYS.EXPERIENCE, updated);
-
-      if (isSupabaseConfigured() && supabase) {
-        try {
-          await supabase.from('experience').insert([newExp]);
-        } catch (err) {
-          console.error('Supabase add experience error:', err);
-        }
-      }
       return true;
     },
 

@@ -72,18 +72,45 @@ CREATE TABLE IF NOT EXISTS public.contact_messages (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Enable Row Level Security (RLS)
+-- Keep optional fields used by the current TypeScript models in sync with
+-- existing installations. ADD COLUMN IF NOT EXISTS is safe for reruns and
+-- preserves all existing portfolio records.
+ALTER TABLE public.skills
+  ADD COLUMN IF NOT EXISTS files JSONB NOT NULL DEFAULT '[]'::JSONB;
+
+ALTER TABLE public.projects
+  ADD COLUMN IF NOT EXISTS long_description TEXT,
+  ADD COLUMN IF NOT EXISTS images TEXT[] NOT NULL DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS metrics JSONB NOT NULL DEFAULT '[]'::JSONB,
+  ADD COLUMN IF NOT EXISTS key_features TEXT[] NOT NULL DEFAULT '{}',
+  ADD COLUMN IF NOT EXISTS architecture TEXT,
+  ADD COLUMN IF NOT EXISTS video_url TEXT,
+  ADD COLUMN IF NOT EXISTS documents JSONB NOT NULL DEFAULT '[]'::JSONB,
+  ADD COLUMN IF NOT EXISTS gallery JSONB NOT NULL DEFAULT '[]'::JSONB,
+  ADD COLUMN IF NOT EXISTS video_demo_url TEXT,
+  ADD COLUMN IF NOT EXISTS documentation JSONB,
+  ADD COLUMN IF NOT EXISTS files JSONB NOT NULL DEFAULT '[]'::JSONB,
+  ADD COLUMN IF NOT EXISTS links JSONB;
+
+ALTER TABLE public.experience
+  ADD COLUMN IF NOT EXISTS summary_headline TEXT,
+  ADD COLUMN IF NOT EXISTS work_highlights JSONB NOT NULL DEFAULT '[]'::JSONB,
+  ADD COLUMN IF NOT EXISTS background_image TEXT,
+  ADD COLUMN IF NOT EXISTS files JSONB NOT NULL DEFAULT '[]'::JSONB;
+
+ALTER TABLE public.contact_messages
+  ADD COLUMN IF NOT EXISTS inquiry_type TEXT,
+  ADD COLUMN IF NOT EXISTS attachments JSONB NOT NULL DEFAULT '[]'::JSONB,
+  ADD COLUMN IF NOT EXISTS preferred_call BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS confirmation_sent BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Enable Row Level Security (RLS). Public read policies are created once in
+-- the security-hardening section below, after old policy names are removed.
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.experience ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public can view site settings" ON public.site_settings FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public can view skills" ON public.skills FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public can view projects" ON public.projects FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Public can view experience" ON public.experience FOR SELECT TO anon, authenticated USING (true);
-
 
 -- =========================================================================
 -- SECURITY HARDENING (2026): database-backed administrator authorization
@@ -222,3 +249,6 @@ VALUES (
   'https://linkedin.com/in/gowtham-pandiyan',
   'https://github.com/gowthampandiyan'
 ) ON CONFLICT (id) DO NOTHING;
+
+-- Refresh the PostgREST schema cache after creating/updating these tables.
+NOTIFY pgrst, 'reload schema';
