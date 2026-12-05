@@ -249,3 +249,6 @@ VALUES (
   'https://linkedin.com/in/gowtham-pandiyan',
   'https://github.com/gowthampandiyan'
 ) ON CONFLICT (id) DO NOTHING;
+
+-- Refresh the PostgREST schema cache after creating/updating these tables.
+NOTIFY pgrst, 'reload schema';
